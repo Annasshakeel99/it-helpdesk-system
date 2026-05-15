@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Help Desk — Ticketing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f8f7f4;
+    --border: #e2e0d8;
+    --border2: #ccc9be;
+    --text: #1a1917;
+    --text2: #6b6860;
+    --text3: #9e9b94;
+    --accent: #1a56db;
+    --accent-light: #e8f0fe;
+    --green: #166534;
+    --green-light: #dcfce7;
+    --amber: #92400e;
+    --amber-light: #fef3c7;
+    --red: #991b1b;
+    --red-light: #fee2e2;
+    --blue: #1e40af;
+    --blue-light: #dbeafe;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ---- Layout ---- */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ---- Sidebar ---- */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .sidebar-logo .logo-icon {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 15px;
+  }
+  .sidebar-logo .app-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .sidebar-logo .app-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .nav-section { padding: 12px 0 4px; }
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; padding: 0 18px 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 18px;
+    font-size: 13px; color: var(--text2);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-item .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px; font-weight: 600;
+    padding: 1px 7px; border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+  .nav-item.active .nav-badge { background: var(--accent); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .avatar-sm {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: white;
+    font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ---- Main ---- */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; flex: 1; letter-spacing: -0.02em; }
+  .search-wrap { position: relative; }
+  .search-wrap .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 14px; pointer-events: none;
+  }
+  .search-wrap input {
+    padding: 7px 12px 7px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    background: var(--surface2);
+    color: var(--text);
+    width: 220px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,86,219,0.1); }
+  .search-wrap input::placeholder { color: var(--text3); }
+
+  .btn-primary {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 16px;
+    background: var(--accent); color: white;
+    border: none; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.12s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: #1649c0; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+
+  /* ---- Stats ---- */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.open::before { background: var(--accent); }
+  .stat-card.inprog::before { background: #d97706; }
+  .stat-card.resolved::before { background: #16a34a; }
+  .stat-card.urgent::before { background: #dc2626; }
+  .stat-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; font-family: 'DM Mono', monospace; }
+  .stat-card.open .stat-value { color: var(--accent); }
+  .stat-card.inprog .stat-value { color: #d97706; }
+  .stat-card.resolved .stat-value { color: #16a34a; }
+  .stat-card.urgent .stat-value { color: #dc2626; }
+
+  /* ---- Filters ---- */
+  .filters { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-label { font-size: 12px; color: var(--text3); margin-right: 2px; }
+  .filter-pill {
+    font-size: 12px; padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-pill:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+  .filter-pill.active { background: var(--text); color: white; border-color: var(--text); font-weight: 500; }
+
+  /* ---- Ticket Table ---- */
+  .ticket-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  .ticket-table th {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0 14px 6px;
+    text-align: left;
+  }
+  .ticket-row {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: box-shadow 0.15s, transform 0.1s;
+  }
+  .ticket-row:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+  .ticket-row.selected { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .ticket-row td { padding: 12px 14px; vertical-align: middle; }
+  .ticket-row td:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .ticket-row td:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+  .priority-bar { width: 3px; height: 36px; border-radius: 3px; }
+  .pbar-urgent { background: #dc2626; }
+  .pbar-high { background: #d97706; }
+  .pbar-medium { background: var(--accent); }
+  .pbar-low { background: #16a34a; }
+
+  .ticket-id { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); white-space: nowrap; }
+  .ticket-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .ticket-meta { font-size: 11px; color: var(--text3); }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-open { background: var(--blue-light); color: var(--blue); }
+  .badge-progress { background: var(--amber-light); color: var(--amber); }
+  .badge-resolved { background: var(--green-light); color: var(--green); }
+  .badge-closed { background: var(--surface2); color: var(--text3); }
+  .badge-urgent { background: var(--red-light); color: var(--red); }
+  .badge-high { background: var(--amber-light); color: var(--amber); }
+  .badge-medium { background: var(--blue-light); color: var(--blue); }
+  .badge-low { background: var(--green-light); color: var(--green); }
+
+  .time-text { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; white-space: nowrap; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3); font-size: 14px;
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+
+  /* ---- Detail Panel ---- */
+  .detail-panel {
+    width: 320px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .detail-empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--text3); gap: 10px;
+  }
+  .detail-empty-icon { font-size: 36px; opacity: 0.3; }
+  .detail-empty p { font-size: 13px; }
+
+  .detail-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .detail-tid { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .detail-title { font-size: 14px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; }
+
+  .detail-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+  .detail-field { margin-bottom: 14px; }
+  .detail-key { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .detail-val { font-size: 13px; color: var(--text); }
+  .detail-desc {
+    font-size: 13px; color: var(--text2); line-height: 1.65;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px;
+  }
+
+  .detail-actions {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-resolve {
+    flex: 1; padding: 8px;
+    background: #16a34a; color: white;
+    border: none; border-radius: var(--radius);
+    font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .btn-resolve:hover { background: #15803d; }
+  .btn-resolve:disabled { opacity: 0.5; cursor: default; }
+  .btn-secondary {
+    flex: 1; padding: 8px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.12s, border-color 0.12s;
+  }
+  .btn-secondary:hover { background: var(--surface2); border-color: var(--border2); }
+
+  /* ---- Modal ---- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(2px);
+    animation: fadeIn 0.15s ease;
+  }
+  .modal-backdrop.open { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    padding: 24px;
+    width: 440px;
+    max-width: 95vw;
+    animation: slideUp 0.2s ease;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-header h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: none; border: 1px solid var(--border);
+    cursor: pointer; font-size: 16px; color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s;
+  }
+  .modal-close:hover { background: var(--surface2); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-field { display: flex; flex-direction: column; gap: 4px; }
+  .form-field label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,86,219,0.1); }
+  .form-field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  .modal-footer { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+  .modal-footer .btn-cancel {
+    padding: 8px 20px;
+    background: var(--surface); color: var(--text2);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .modal-footer .btn-cancel:hover { background: var(--surface2); }
+  .modal-footer .btn-submit {
+    padding: 8px 20px;
+    background: var(--accent); color: white;
+    border: none; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .modal-footer .btn-submit:hover { background: #1649c0; }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--text); color: white;
+    padding: 10px 18px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">🎧</div>
+        <span class="app-name">IT Help Desk</span>
+      </div>
+      <div class="app-sub">Support Ticketing System</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Tickets</div>
+      <div class="nav-item active" onclick="setView('all',this)">
+        <span class="nav-icon">📋</span> All Tickets
+        <span class="nav-badge" id="badge-all">6</span>
+      </div>
+      <div class="nav-item" onclick="setView('open',this)">
+        <span class="nav-icon">🔵</span> Open
+      </div>
+      <div class="nav-item" onclick="setView('progress',this)">
+        <span class="nav-icon">🟡</span> In Progress
+      </div>
+      <div class="nav-item" onclick="setView('resolved',this)">
+        <span class="nav-icon">🟢</span> Resolved
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Categories</div>
+      <div class="nav-item" onclick="setCat('Hardware',this)"><span class="nav-icon">🖥️</span> Hardware</div>
+      <div class="nav-item" onclick="setCat('Software',this)"><span class="nav-icon">💿</span> Software</div>
+      <div class="nav-item" onclick="setCat('Network',this)"><span class="nav-icon">🌐</span> Network</div>
+      <div class="nav-item" onclick="setCat('Account / Access',this)"><span class="nav-icon">🔑</span> Access</div>
+    </div>
+
+    <div style="margin-top: auto;"></div>
+    <div class="sidebar-footer">
+      <div class="avatar-sm">IT</div>
+      <div><div style="font-size:12px;color:var(--text2);font-weight:500;">IT Support</div><div style="font-size:10px;">Specialist</div></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">All Tickets</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search tickets…" oninput="renderAll()">
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ New Ticket</button>
+    </div>
+
+    <div class="content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card open">
+          <div class="stat-label">Open</div>
+          <div class="stat-value" id="cnt-open">0</div>
+        </div>
+        <div class="stat-card inprog">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="cnt-prog">0</div>
+        </div>
+        <div class="stat-card resolved">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="cnt-res">0</div>
+        </div>
+        <div class="stat-card urgent">
+          <div class="stat-label">Urgent</div>
+          <div class="stat-value" id="cnt-urg">0</div>
+        </div>
+      </div>
+
+      <!-- Priority Filters -->
+      <div class="filters">
+        <span class="filter-label">Priority:</span>
+        <button class="filter-pill active" onclick="setPriority('all',this)">All</button>
+        <button class="filter-pill" onclick="setPriority('urgent',this)">🔴 Urgent</button>
+        <button class="filter-pill" onclick="setPriority('high',this)">🟠 High</button>
+        <button class="filter-pill" onclick="setPriority('medium',this)">🔵 Medium</button>
+        <button class="filter-pill" onclick="setPriority('low',this)">🟢 Low</button>
+        <button class="filter-pill" onclick="exportCSV()" style="margin-left:auto;">⬇ Export CSV</button>
+      </div>
+
+      <!-- Ticket Table -->
+      <table class="ticket-table">
+        <thead>
+          <tr>
+            <th style="width:4px;"></th>
+            <th>Ticket</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Submitted by</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="ticketList"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <div class="empty-icon">🎟️</div>
+        <p>No tickets found</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Panel -->
+  <aside class="detail-panel" id="detailPanel">
+    <div class="detail-empty">
+      <div class="detail-empty-icon">🎟️</div>
+      <p>Select a ticket to view details</p>
+    </div>
+  </aside>
+</div>
+
+<!-- New Ticket Modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🎟️ New Support Ticket</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-field full">
+        <label>Title *</label>
+        <input type="text" id="f-title" placeholder="Brief description of the issue">
+      </div>
+      <div class="form-field">
+        <label>Category</label>
+        <select id="f-cat">
+          <option>Hardware</option>
+          <option>Software</option>
+          <option>Network</option>
+          <option>Account / Access</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Priority</label>
+        <select id="f-pri">
+          <option value="low">🟢 Low</option>
+          <option value="medium" selected>🔵 Medium</option>
+          <option value="high">🟠 High</option>
+          <option value="urgent">🔴 Urgent</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Description</label>
+        <textarea id="f-desc" placeholder="Describe the issue in detail…"></textarea>
+      </div>
+      <div class="form-field full">
+        <label>Submitted by</label>
+        <input type="text" id="f-user" placeholder="Your full name">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitTicket()">Submit Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let tickets = [
+    { id:'TKT-001', title:'Laptop not connecting to VPN after Windows update', category:'Network', priority:'urgent', status:'open', user:'Ahmed Al-Rashid', time:'10 min ago', desc:'After the latest Windows update, I cannot connect to the company VPN. Error code 809 appears. This is blocking remote work completely.' },
+    { id:'TKT-002', title:'Outlook keeps crashing on startup', category:'Software', priority:'high', status:'progress', user:'Sara Mohammed', time:'1 hr ago', desc:'Microsoft Outlook crashes every time I open it. Tried restarting the PC but issue persists. Need access to email urgently for a client meeting.' },
+    { id:'TKT-003', title:'Printer on 2nd floor not printing in color', category:'Hardware', priority:'medium', status:'open', user:'Khalid Nasser', time:'2 hr ago', desc:'The shared color printer on the 2nd floor only prints in black and white even when color is selected. Multiple users are affected.' },
+    { id:'TKT-004', title:'New employee needs AD account setup', category:'Account / Access', priority:'medium', status:'progress', user:'IT Manager', time:'3 hr ago', desc:'New hire starting Monday needs Active Directory account, email setup, and access to shared drives. Please complete before end of week.' },
+    { id:'TKT-005', title:'Wi-Fi drops every 30 minutes in meeting room B', category:'Network', priority:'high', status:'open', user:'Fatima Hassan', time:'Yesterday', desc:'Wireless drops in Meeting Room B every ~30 minutes since last Tuesday. This is disrupting video calls and presentations significantly.' },
+    { id:'TKT-006', title:'Excel file corrupted after server migration', category:'Software', priority:'low', status:'resolved', user:'Omar Khalil', time:'Yesterday', desc:'Budget spreadsheet became unreadable after last week\'s server migration. Please recover from backup if available.' },
+  ];
+
+  let selectedId = null;
+  let viewFilter = 'all';
+  let priorityFilter = 'all';
+  let catFilter = null;
+  let counter = tickets.length;
+
+  const statusLabel = { open:'Open', progress:'In Progress', resolved:'Resolved', closed:'Closed' };
+  const statusBadge = { open:'badge-open', progress:'badge-progress', resolved:'badge-resolved', closed:'badge-closed' };
+  const priorityBadge = { urgent:'badge-urgent', high:'badge-high', medium:'badge-medium', low:'badge-low' };
+
+  function setView(v, el) {
+    viewFilter = v; catFilter = null;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('topbar-title').textContent = el.innerText.trim().replace(/\d+$/, '').trim();
+    renderAll();
+  }
+
+  function setCat(cat, el) {
+    catFilter = cat; viewFilter = 'all';
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('topbar-title').textContent = cat;
+    renderAll();
+  }
+
+  function setPriority(p, el) {
+    priorityFilter = p;
+    document.querySelectorAll('.filter-pill').forEach(b => {
+      if (!b.textContent.includes('Export')) b.classList.remove('active');
+    });
+    el.classList.add('active');
+    renderAll();
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    return tickets.filter(t => {
+      if (viewFilter !== 'all' && t.status !== viewFilter) return false;
+      if (catFilter && t.category !== catFilter) return false;
+      if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
+      if (q && !t.title.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q) && !t.user.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function renderAll() {
+    // Stats
+    document.getElementById('cnt-open').textContent = tickets.filter(t => t.status === 'open').length;
+    document.getElementById('cnt-prog').textContent = tickets.filter(t => t.status === 'progress').length;
+    document.getElementById('cnt-res').textContent = tickets.filter(t => t.status === 'resolved').length;
+    document.getElementById('cnt-urg').textContent = tickets.filter(t => t.priority === 'urgent').length;
+    document.getElementById('badge-all').textContent = tickets.length;
+
+    const filtered = getFiltered();
+    const tbody = document.getElementById('ticketList');
+    const empty = document.getElementById('emptyState');
+
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(t => `
+      <tr class="ticket-row${selectedId === t.id ? ' selected' : ''}" onclick="selectTicket('${t.id}')">
+        <td style="padding: 12px 6px 12px 14px; width:4px;">
+          <div class="priority-bar pbar-${t.priority}"></div>
+        </td>
+        <td style="max-width: 260px;">
+          <div class="ticket-id">${t.id}</div>
+          <div class="ticket-title">${t.title}</div>
+        </td>
+        <td><span style="font-size:12px;color:var(--text2);">${t.category}</span></td>
+        <td><span class="badge ${statusBadge[t.status]}">${statusLabel[t.status]}</span></td>
+        <td><span class="badge ${priorityBadge[t.priority]}">${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}</span></td>
+        <td><span style="font-size:12px;color:var(--text2);">${t.user}</span></td>
+        <td><span class="time-text">${t.time}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function selectTicket(id) {
+    selectedId = id;
+    renderAll();
+    const t = tickets.find(x => x.id === id);
+    const panel = document.getElementById('detailPanel');
+    panel.innerHTML = `
+      <div class="detail-header">
+        <div class="detail-tid">
+          <span>${t.id}</span>
+          <span class="badge ${statusBadge[t.status]}">${statusLabel[t.status]}</span>
+        </div>
+        <div class="detail-title">${t.title}</div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-field">
+          <div class="detail-key">Submitted by</div>
+          <div class="detail-val">${t.user}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-key">Category</div>
+          <div class="detail-val">${t.category}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-key">Priority</div>
+          <div class="detail-val"><span class="badge ${priorityBadge[t.priority]}">${t.priority.charAt(0).toUpperCase() + t.priority.slice(1)}</span></div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-key">Opened</div>
+          <div class="detail-val" style="font-family:'DM Mono',monospace;font-size:12px;">${t.time}</div>
+        </div>
+        <div class="detail-field">
+          <div class="detail-key">Description</div>
+          <div class="detail-desc">${t.desc}</div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-resolve" onclick="resolveTicket('${t.id}')" ${t.status === 'resolved' ? 'disabled' : ''}>
+          ${t.status === 'resolved' ? '✔ Resolved' : '✔ Mark Resolved'}
+        </button>
+        <button class="btn-secondary" onclick="assignTicket('${t.id}')">
+          ${t.status === 'open' ? '→ Assign' : '↺ Reassign'}
+        </button>
+      </div>
+    `;
+  }
+
+  function resolveTicket(id) {
+    const t = tickets.find(x => x.id === id);
+    t.status = 'resolved'; t.time = 'Just now';
+    showToast('✔ Ticket marked as resolved');
+    selectTicket(id); renderAll();
+  }
+
+  function assignTicket(id) {
+    const t = tickets.find(x => x.id === id);
+    if (t.status === 'open') { t.status = 'progress'; showToast('→ Ticket assigned — In Progress'); selectTicket(id); renderAll(); }
+    else showToast('ℹ Ticket is already in progress');
+  }
+
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    setTimeout(() => document.getElementById('f-title').focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function submitTicket() {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) { alert('Please enter a title for the ticket.'); return; }
+    counter++;
+    const num = String(counter).padStart(3, '0');
+    const newTicket = {
+      id: `TKT-${num}`,
+      title,
+      category: document.getElementById('f-cat').value,
+      priority: document.getElementById('f-pri').value,
+      status: 'open',
+      user: document.getElementById('f-user').value.trim() || 'Anonymous',
+      time: 'Just now',
+      desc: document.getElementById('f-desc').value.trim() || 'No description provided.'
+    };
+    tickets.unshift(newTicket);
+    closeModal();
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-user').value = '';
+    renderAll();
+    showToast(`🎟️ Ticket ${newTicket.id} created successfully`);
+    setTimeout(() => selectTicket(newTicket.id), 100);
+  }
+
+  function exportCSV() {
+    const filtered = getFiltered();
+    const headers = ['ID', 'Title', 'Category', 'Priority', 'Status', 'Submitted By', 'Time'];
+    const rows = filtered.map(t => [t.id, `"${t.title}"`, t.category, t.priority, t.status, t.user, t.time]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tickets.csv';
+    a.click();
+    showToast('⬇ CSV exported successfully');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Keyboard shortcut: N for new ticket
+  document.addEventListener('keydown', e => {
+    if (e.key === 'n' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') openModal();
+    if (e.key === 'Escape') closeModal();
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
